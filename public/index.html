@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>哆啦A梦主页</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --sky-1:#8fd8ff; --sky-2:#e8f8ff;
+        --bg:#eaf7ff; --panel:#ffffff; --panel-soft:#f2faff;
+        --ink:#17324a; --ink-soft:#47617a;
+        --blue:#1d9bf0; --blue-deep:#0f7fd4; --blue-dark:#0b5fa3;
+        --red:#ef3f4c; --yellow:#ffc93c; --bell:#ffcf3f;
+        --line:#cdeafb; --shadow:0 18px 40px rgba(15,110,180,.16);
+        --radius:22px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --sky-1:#0d2b52; --sky-2:#123a6b;
+          --bg:#0a1f3a; --panel:#10294a; --panel-soft:#0d2442;
+          --ink:#eaf6ff; --ink-soft:#a9c6de;
+          --blue:#3db2ff; --blue-deep:#1d9bf0; --blue-dark:#7cc9ff;
+          --line:#1d4470; --shadow:0 18px 40px rgba(0,0,0,.4);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Noto Sans SC", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        line-height:1.65; overflow-x:hidden;
+      }
+      .display{ font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif; font-weight:400; letter-spacing:.02em; }
+      a{ color:var(--blue-deep); }
+      .wrap{ max-width:1080px; margin:0 auto; padding:0 20px; }
+
+      /* ---------- Hero ---------- */
+      .hero{
+        position:relative; overflow:hidden;
+        background:linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 78%, var(--bg) 100%);
+        padding:56px 0 30px;
+      }
+      .stars{ display:none; }
+      @media (prefers-color-scheme: dark){
+        .stars{ display:block; position:absolute; inset:0; pointer-events:none; }
+        .stars i{ position:absolute; width:3px; height:3px; border-radius:50%; background:#fff; opacity:.85; }
+      }
+      .cloud{ position:absolute; background:#fff; border-radius:999px; opacity:.92; pointer-events:none; }
+      @media (prefers-color-scheme: dark){ .cloud{ background:#274a75; opacity:.8; } }
+      .cloud::before,.cloud::after{ content:""; position:absolute; background:inherit; border-radius:50%; }
+      .cloud.c1{ width:150px; height:44px; top:52px; left:-40px; animation:drift 46s linear infinite; }
+      .cloud.c1::before{ width:64px; height:64px; top:-30px; left:24px; }
+      .cloud.c1::after{ width:44px; height:44px; top:-18px; left:76px; }
+      .cloud.c2{ width:110px; height:34px; top:150px; right:-30px; animation:drift 60s linear infinite reverse; }
+      .cloud.c2::before{ width:48px; height:48px; top:-22px; left:18px; }
+      .cloud.c2::after{ width:34px; height:34px; top:-13px; left:58px; }
+      .cloud.c3{ width:84px; height:26px; top:16px; right:22%; animation:drift 74s linear infinite; }
+      .cloud.c3::before{ width:36px; height:36px; top:-16px; left:14px; }
+      .cloud.c3::after{ width:26px; height:26px; top:-9px; left:44px; }
+      @keyframes drift{ from{ transform:translateX(-30px);} to{ transform:translateX(60px);} }
+
+      .hero-grid{ position:relative; display:grid; grid-template-columns:1.05fr .95fr; gap:24px; align-items:center; }
+      .hero-badge{
+        display:inline-flex; align-items:center; gap:8px;
+        background:var(--panel); border:2px solid var(--line); color:var(--blue-dark);
+        font-weight:700; font-size:.85rem; padding:6px 14px; border-radius:999px;
+        box-shadow:var(--shadow);
+      }
+      .hero-badge .dot{ width:9px; height:9px; border-radius:50%; background:var(--red); }
+      h1.hero-title{
+        margin:16px 0 6px; font-size:clamp(3rem, 9vw, 5.2rem); line-height:1.05; color:var(--ink);
+      }
+      h1.hero-title .blue{ color:var(--blue-deep); }
+      h1.hero-title .red{ color:var(--red); }
+      .hero-sub{ font-size:clamp(1.02rem,2.6vw,1.25rem); color:var(--ink-soft); margin:0 0 8px; max-width:30em; }
+      .hero-sub strong{ color:var(--ink); }
+      .hero-actions{ display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+      .btn{
+        appearance:none; border:0; cursor:pointer; font:inherit; font-weight:800;
+        padding:12px 22px; border-radius:999px; min-height:48px;
+        display:inline-flex; align-items:center; gap:9px; text-decoration:none;
+        transition:transform .15s ease, box-shadow .15s ease;
+      }
+      .btn:active{ transform:scale(.97); }
+      .btn-primary{ background:var(--red); color:#fff; box-shadow:0 10px 22px rgba(239,63,76,.35); }
+      .btn-ghost{ background:var(--panel); color:var(--blue-dark); border:2px solid var(--line); box-shadow:var(--shadow); }
+      .hero-note{ margin-top:16px; font-size:.88rem; color:var(--ink-soft); }
+
+      .dora-stage{ position:relative; display:flex; justify-content:center; }
+      .dora-float{ animation:bob 4.2s ease-in-out infinite; width:min(360px, 82vw); }
+      @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-12px);} }
+      .dora-stage.flying .dora-float{ animation:flybob 2.2s ease-in-out infinite; }
+      @keyframes flybob{ 0%,100%{ transform:translateY(-46px) rotate(-2deg);} 50%{ transform:translateY(-64px) rotate(2deg);} }
+      .copter{ opacity:0; transition:opacity .3s; transform-origin:200px 26px; }
+      .dora-stage.flying .copter{ opacity:1; }
+      .dora-stage.flying .copter .blades{ animation:spin .28s linear infinite; transform-origin:200px 22px; }
+      @keyframes spin{ from{ transform:rotate(0deg);} to{ transform:rotate(360deg);} }
+      .bell-hit{ cursor:pointer; }
+      .shadow-blob{
+        width:190px; height:26px; border-radius:50%; background:rgba(11,60,110,.18);
+        margin:2px auto 0; filter:blur(2px); transition:all .4s;
+      }
+      .dora-stage.flying .shadow-blob{ width:130px; opacity:.55; }
+      .dorayaki{ position:absolute; width:64px; right:2%; bottom:16%; animation:bob 5s ease-in-out infinite reverse; }
+
+      /* ---------- Sections ---------- */
+      section{ padding:52px 0 8px; }
+      .sec-head{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:20px; }
+      .sec-head h2{ margin:0; font-size:clamp(1.7rem,4.5vw,2.3rem); }
+      .sec-head p{ margin:0; color:var(--ink-soft); }
+
+      /* profile card */
+      .profile{
+        background:var(--panel); border:2px solid var(--line); border-radius:var(--radius);
+        box-shadow:var(--shadow); padding:26px; display:grid; grid-template-columns:230px 1fr; gap:26px;
+      }
+      .profile-id{
+        background:var(--panel-soft); border:2px dashed var(--line); border-radius:16px;
+        padding:18px; text-align:center;
+      }
+      .profile-id .avatar{
+        width:104px; height:104px; margin:2px auto 10px; border-radius:50%;
+        background:var(--panel); border:3px solid var(--blue-deep); display:flex; align-items:center; justify-content:center; overflow:hidden;
+      }
+      .profile-id h3{ margin:4px 0 2px; font-size:1.3rem; }
+      .profile-id p{ margin:0; color:var(--ink-soft); font-size:.85rem; }
+      .facts{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px 22px; margin:0; }
+      .facts div{ background:var(--panel-soft); border-radius:14px; padding:12px 16px; }
+      .facts dt{ font-size:.8rem; color:var(--ink-soft); font-weight:700; }
+      .facts dd{ margin:2px 0 0; font-weight:900; font-size:1.06rem; }
+      .profile-text{ grid-column:1 / -1; color:var(--ink-soft); margin:0; }
+      .profile-text strong{ color:var(--ink); }
+
+      /* pocket */
+      .pocket-box{
+        background:linear-gradient(160deg, var(--blue) 0%, var(--blue-deep) 100%);
+        border-radius:var(--radius); color:#fff; padding:28px; box-shadow:var(--shadow);
+        display:grid; grid-template-columns:1fr 1fr; gap:26px; align-items:center; overflow:hidden; position:relative;
+      }
+      .pocket-box h3{ margin:0 0 8px; font-size:1.6rem; }
+      .pocket-box p{ margin:0 0 18px; color:#e3f3ff; }
+      .pocket-visual{ display:flex; justify-content:center; }
+      .pocket-draw{
+        background:var(--panel); color:var(--ink); border-radius:18px; padding:20px;
+        min-height:172px; box-shadow:0 14px 30px rgba(4,50,95,.28);
+      }
+      .pocket-draw .g-name{ font-size:1.45rem; margin:6px 0 4px; }
+      .pocket-draw .g-desc{ color:var(--ink-soft); margin:0; }
+      .pocket-draw .g-tag{
+        display:inline-block; font-size:.75rem; font-weight:800; color:var(--blue-dark);
+        background:var(--panel-soft); border:1.5px solid var(--line); padding:3px 10px; border-radius:999px;
+      }
+      .pop{ animation:pop .45s cubic-bezier(.2,1.6,.4,1); }
+      @keyframes pop{ from{ transform:scale(.86); opacity:0;} to{ transform:scale(1); opacity:1;} }
+      .btn-white{ background:#fff; color:var(--blue-dark); box-shadow:0 10px 22px rgba(4,50,95,.3); }
+
+      /* gadget grid */
+      .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+      .card{
+        background:var(--panel); border:2px solid var(--line); border-radius:var(--radius);
+        padding:22px; box-shadow:var(--shadow);
+      }
+      .card .icon{
+        width:58px; height:58px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+        background:var(--panel-soft); border:2px solid var(--line); margin-bottom:14px;
+      }
+      .card h3{ margin:0 0 6px; font-size:1.18rem; }
+      .card p{ margin:0; color:var(--ink-soft); font-size:.95rem; }
+      .card .from{ margin-top:12px; font-size:.8rem; font-weight:700; color:var(--blue-deep); }
+
+      /* friends */
+      .friend{ text-align:left; }
+      .friend .face{
+        width:64px; height:64px; border-radius:50%; margin-bottom:12px;
+        display:flex; align-items:center; justify-content:center;
+        font-family:"ZCOOL KuaiLe",sans-serif; font-size:1.7rem; color:#fff;
+        border:3px solid rgba(255,255,255,.65); box-shadow:inset 0 -8px 0 rgba(0,0,0,.08);
+      }
+
+      /* timeline */
+      .timeline{ position:relative; margin:6px 0 0; padding:0 0 0 26px; list-style:none; }
+      .timeline::before{ content:""; position:absolute; left:8px; top:8px; bottom:8px; width:4px; border-radius:4px; background:var(--line); }
+      .timeline li{ position:relative; padding:0 0 22px; }
+      .timeline li::before{
+        content:""; position:absolute; left:-26px; top:5px; width:14px; height:14px; border-radius:50%;
+        background:var(--yellow); border:3.5px solid var(--blue-deep);
+      }
+      .timeline .year{ font-family:"ZCOOL KuaiLe",sans-serif; font-size:1.35rem; color:var(--blue-deep); }
+      .timeline h3{ margin:2px 0 4px; font-size:1.08rem; }
+      .timeline p{ margin:0; color:var(--ink-soft); max-width:44em; }
+
+      /* quotes */
+      .quotes{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+      blockquote.card{ margin:0; }
+      blockquote.card p{ font-size:1.12rem; font-weight:700; color:var(--ink); line-height:1.6; }
+      blockquote.card footer{ margin-top:12px; color:var(--ink-soft); font-size:.88rem; font-weight:700; }
+      .quote-mark{ font-family:"ZCOOL KuaiLe",sans-serif; font-size:2rem; color:var(--red); line-height:.6; display:block; margin-bottom:10px; }
+
+      footer.site{ padding:46px 0 30px; text-align:center; color:var(--ink-soft); font-size:.9rem; }
+      footer.site .big{ font-family:"ZCOOL KuaiLe",sans-serif; font-size:1.3rem; color:var(--ink); margin-bottom:6px; }
+
+      @media (max-width:820px){
+        .hero-grid{ grid-template-columns:1fr; }
+        .dora-stage{ order:-1; }
+        .dora-float{ width:min(250px,68vw); }
+        .profile{ grid-template-columns:1fr; }
+        .pocket-box{ grid-template-columns:1fr; }
+        .grid,.quotes{ grid-template-columns:1fr; }
+        .facts{ grid-template-columns:1fr 1fr; }
+        section{ padding-top:40px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+        html{ scroll-behavior:auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="stars" aria-hidden="true">
+        <i style="left:8%;top:30px"></i><i style="left:22%;top:90px"></i><i style="left:38%;top:26px"></i>
+        <i style="left:57%;top:70px"></i><i style="left:71%;top:24px"></i><i style="left:86%;top:96px"></i>
+        <i style="left:93%;top:36px"></i><i style="left:47%;top:130px"></i>
+      </div>
+      <div class="cloud c1" aria-hidden="true"></div>
+      <div class="cloud c2" aria-hidden="true"></div>
+      <div class="cloud c3" aria-hidden="true"></div>
+
+      <div class="wrap hero-grid">
+        <div>
+          <span class="hero-badge"><span class="dot"></span>来自 22 世纪的猫型机器人</span>
+          <h1 class="hero-title display">哆啦<span class="blue">A</span><span class="red">梦</span></h1>
+          <p class="hero-sub">口袋里装着整个未来，肚子里最爱的是<strong>铜锣烧</strong>。他乘着时光机来到这里，只为陪大雄——也陪每一个还没长大的我们——把烦恼一件件解决掉。</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="drawBtnTop" type="button">从口袋里掏道具</button>
+            <button class="btn btn-ghost" id="flyBtn" type="button" aria-pressed="false">戴上竹蜻蜓，飞一会儿</button>
+          </div>
+          <p class="hero-note">小提示：点一下他脖子上的金铃铛，会响哦。</p>
+        </div>
+
+        <div class="dora-stage" id="doraStage">
+          <div>
+            <div class="dora-float">
+              <svg viewBox="0 0 400 470" role="img" aria-label="哆啦A梦全身插画" style="display:block;width:100%;height:auto">
+                <!-- 竹蜻蜓 -->
+                <g class="copter" aria-hidden="true">
+                  <rect x="195" y="24" width="10" height="26" rx="5" fill="#f2b234" stroke="#17324a" stroke-width="3"/>
+                  <g class="blades">
+                    <ellipse cx="152" cy="22" rx="50" ry="10" fill="#ffd968" stroke="#17324a" stroke-width="3"/>
+                    <ellipse cx="248" cy="22" rx="50" ry="10" fill="#ffd968" stroke="#17324a" stroke-width="3"/>
+                  </g>
+                  <circle cx="200" cy="22" r="9" fill="#ef3f4c" stroke="#17324a" stroke-width="3"/>
+                </g>
+                <!-- 尾巴 -->
+                <circle cx="302" cy="352" r="14" fill="#ef3f4c" stroke="#17324a" stroke-width="4"/>
+                <!-- 身体 -->
+                <ellipse cx="200" cy="332" rx="98" ry="86" fill="#29a7e1" stroke="#17324a" stroke-width="5"/>
+                <!-- 手臂与手 -->
+                <circle cx="104" cy="316" r="25" fill="#29a7e1" stroke="#17324a" stroke-width="5"/>
+                <circle cx="296" cy="316" r="25" fill="#29a7e1" stroke="#17324a" stroke-width="5"/>
+                <circle cx="88" cy="340" r="17" fill="#fff" stroke="#17324a" stroke-width="4"/>
+                <circle cx="312" cy="340" r="17" fill="#fff" stroke="#17324a" stroke-width="4"/>
+                <!-- 肚皮与口袋 -->
+                <ellipse cx="200" cy="346" rx="63" ry="56" fill="#fff" stroke="#17324a" stroke-width="4"/>
+                <path d="M158 344 a42 36 0 0 0 84 0 Z" fill="#fff" stroke="#17324a" stroke-width="4"/>
+                <!-- 脚 -->
+                <ellipse cx="148" cy="420" rx="44" ry="19" fill="#fff" stroke="#17324a" stroke-width="5"/>
+                <ellipse cx="252" cy="420" rx="44" ry="19" fill="#fff" stroke="#17324a" stroke-width="5"/>
+                <!-- 头 -->
+                <circle cx="200" cy="152" r="112" fill="#29a7e1" stroke="#17324a" stroke-width="5"/>
+                <ellipse cx="200" cy="170" rx="89" ry="79" fill="#fff"/>
+                <!-- 眼睛 -->
+                <ellipse cx="171" cy="94" rx="21" ry="31" fill="#fff" stroke="#17324a" stroke-width="4"/>
+                <ellipse cx="229" cy="94" rx="21" ry="31" fill="#fff" stroke="#17324a" stroke-width="4"/>
+                <circle cx="176" cy="104" r="8.5" fill="#17324a"/>
+                <circle cx="224" cy="104" r="8.5" fill="#17324a"/>
+                <circle cx="179" cy="100" r="3" fill="#fff"/>
+                <circle cx="227" cy="100" r="3" fill="#fff"/>
+                <!-- 鼻子与嘴 -->
+                <circle cx="200" cy="130" r="13" fill="#ef3f4c" stroke="#17324a" stroke-width="4"/>
+                <circle cx="195" cy="125" r="4" fill="#ffb3ba"/>
+                <path d="M200 143 v13" stroke="#17324a" stroke-width="4" stroke-linecap="round"/>
+                <path d="M116 168 Q200 236 284 168" fill="none" stroke="#17324a" stroke-width="5" stroke-linecap="round"/>
+                <!-- 胡须 -->
+                <g stroke="#17324a" stroke-width="4" stroke-linecap="round">
+                  <path d="M94 138 L148 148"/><path d="M90 162 L146 164"/><path d="M94 186 L148 176"/>
+                  <path d="M306 138 L252 148"/><path d="M310 162 L254 164"/><path d="M306 186 L252 176"/>
+                </g>
+                <!-- 项圈与铃铛 -->
+                <path d="M94 230 Q200 262 306 230 L306 254 Q200 286 94 254 Z" fill="#ef3f4c" stroke="#17324a" stroke-width="4"/>
+                <g class="bell-hit" id="bellHit" role="button" aria-label="摇一摇金铃铛" tabindex="0">
+                  <circle cx="200" cy="272" r="17" fill="#ffcf3f" stroke="#17324a" stroke-width="4"/>
+                  <path d="M184 266 h32" stroke="#17324a" stroke-width="3.5"/>
+                  <circle cx="200" cy="276" r="3.6" fill="#17324a"/>
+                  <path d="M200 280 v8" stroke="#17324a" stroke-width="3.5" stroke-linecap="round"/>
+                </g>
+              </svg>
+            </div>
+            <div class="shadow-blob" aria-hidden="true"></div>
+          </div>
+          <svg class="dorayaki" viewBox="0 0 100 80" aria-hidden="true">
+            <ellipse cx="50" cy="30" rx="42" ry="20" fill="#e8a558" stroke="#17324a" stroke-width="4"/>
+            <ellipse cx="50" cy="42" rx="42" ry="18" fill="#8a4b2a"/>
+            <ellipse cx="50" cy="52" rx="42" ry="20" fill="#f0b26a" stroke="#17324a" stroke-width="4"/>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- 档案 -->
+      <section aria-labelledby="profile-h">
+        <div class="sec-head">
+          <h2 id="profile-h" class="display">机器人档案</h2>
+          <p>出厂编号 MS-903，亲手写进每一本设定集的数字</p>
+        </div>
+        <div class="profile">
+          <div class="profile-id">
+            <div class="avatar" aria-hidden="true">
+              <svg viewBox="0 0 100 100" width="76" height="76" aria-hidden="true">
+                <circle cx="50" cy="52" r="40" fill="#29a7e1"/>
+                <ellipse cx="50" cy="60" rx="31" ry="27" fill="#fff"/>
+                <ellipse cx="41" cy="38" rx="7" ry="11" fill="#fff" stroke="#17324a" stroke-width="2.5"/>
+                <ellipse cx="59" cy="38" rx="7" ry="11" fill="#fff" stroke="#17324a" stroke-width="2.5"/>
+                <circle cx="43" cy="42" r="3" fill="#17324a"/><circle cx="57" cy="42" r="3" fill="#17324a"/>
+                <circle cx="50" cy="52" r="5" fill="#ef3f4c"/>
+                <path d="M32 62 Q50 76 68 62" fill="none" stroke="#17324a" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3 class="display">哆啦A梦</h3>
+            <p>ドラえもん · Doraemon<br/>育儿型猫型机器人</p>
+          </div>
+          <dl class="facts">
+            <div><dt>出生日期</dt><dd>2112 年 9 月 3 日</dd></div>
+            <div><dt>身高 / 体重</dt><dd>129.3 cm / 129.3 kg</dd></div>
+            <div><dt>最喜欢的食物</dt><dd>铜锣烧（どら焼き）</dd></div>
+            <div><dt>最害怕的东西</dt><dd>老鼠——耳朵就是被老鼠咬掉的</dd></div>
+            <div><dt>耳朵去哪了</dt><dd>被老鼠咬掉后哭了三天三夜，眼泪冲掉了黄色油漆，露出底漆的蓝</dd></div>
+            <div><dt>常驻地址</dt><dd>大雄的书桌抽屉（时光机停靠点）</dd></div>
+          </dl>
+          <p class="profile-text">哆啦A梦原本是黄色的、有耳朵的猫型机器人，在 22 世纪的工厂里诞生。因为一次意外被老鼠咬掉了耳朵，又因为伤心过度把身上的黄色漆哭掉，才成了现在这副<strong>蓝蓝的、圆圆的</strong>模样。后来他被世修派回 20 世纪，任务只有一个：<strong>陪着野比大雄，把那个总是考零分的男孩，慢慢变成一个能靠自己站起来的人。</strong></p>
+        </div>
+      </section>
+
+      <!-- 四次元口袋 -->
+      <section aria-labelledby="pocket-h" id="pocket">
+        <div class="sec-head">
+          <h2 id="pocket-h" class="display">四次元口袋</h2>
+          <p>肚子上的半圆口袋，通往另一个次元的仓库</p>
+        </div>
+        <div class="pocket-box">
+          <div>
+            <h3 class="display">手伸进去，摸一件出来</h3>
+            <p>口袋里据说装着两千多种来自 22 世纪的道具。这次摸到什么，全看运气——点下面的按钮试试。</p>
+            <button class="btn btn-white" id="drawBtn" type="button">掏一件道具</button>
+          </div>
+          <div class="pocket-visual">
+            <div class="pocket-draw" id="drawCard" aria-live="polite">
+              <span class="g-tag">等待抽取</span>
+              <p class="g-name display">口袋深处……</p>
+              <p class="g-desc">也许是任意门，也许只是一块记忆面包。先点一下按钮吧。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 道具图鉴 -->
+      <section aria-labelledby="gadgets-h">
+        <div class="sec-head">
+          <h2 id="gadgets-h" class="display">人气道具图鉴</h2>
+          <p>出场率最高的六件，你最想要哪一件？</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#0f7fd4" stroke-width="2.4" stroke-linecap="round">
+                <rect x="6" y="12" width="22" height="18" rx="2" fill="#ffd9de" stroke="#ef3f4c"/>
+                <path d="M17 12 V4 M6 6 q11 -5 22 0" stroke="#0f7fd4"/>
+                <circle cx="17" cy="4" r="2.4" fill="#ef3f4c" stroke="none"/>
+              </svg>
+            </div>
+            <h3>竹蜻蜓</h3>
+            <p>戴在头顶就能飞上天，靠意念控制方向和速度。续航约八小时，唯一的缺点是——飞太久头会晕。</p>
+            <p class="from">首次登场：漫画第 1 话</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke-width="2.4">
+                <rect x="8" y="3" width="18" height="28" rx="3" fill="#ffd9de" stroke="#ef3f4c"/>
+                <circle cx="22" cy="17" r="2" fill="#0f7fd4"/>
+              </svg>
+            </div>
+            <h3>任意门</h3>
+            <p>心里想着目的地，推开门就到。有效距离十光年，是全系列最让人羡慕的道具，没有之一。</p>
+            <p class="from">经典台词：「去哪里都可以哦。」</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#0f7fd4" stroke-width="2.4" stroke-linecap="round">
+                <circle cx="17" cy="17" r="13"/>
+                <path d="M17 10 v7 l5 4"/>
+                <path d="M17 1 v4 M17 29 v4 M1 17 h4 M29 17 h4"/>
+              </svg>
+            </div>
+            <h3>时光机</h3>
+            <p>藏在大雄书桌抽屉里的时光航行器，能在时空隧道里任意穿梭。哆啦A梦就是乘着它来到现代的。</p>
+            <p class="from">停靠点：大雄的书桌抽屉</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke-width="2.4">
+                <path d="M6 12 q11 -8 22 0 v12 q-11 -6 -22 0 Z" fill="#ffe9b8" stroke="#e8a558"/>
+                <path d="M11 13 q6 -3 12 0 M11 19 q6 -3 12 0" stroke="#b5762c"/>
+              </svg>
+            </div>
+            <h3>记忆面包</h3>
+            <p>把面包印在书页上吃掉，内容就全记住了。考试前夜的神器——但吃多了会闹肚子，知识也会一起「排」出去。</p>
+            <p class="from">使用警告：切勿贪多</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#0f7fd4" stroke-width="2.4" stroke-linecap="round">
+                <path d="M6 22 L18 10 l5 5 L11 27 Z" fill="#cfeaff"/>
+                <path d="M23 15 l6 -6 M26 6 l3 3 M21 4 l3 3" stroke="#ef3f4c"/>
+              </svg>
+            </div>
+            <h3>缩小灯</h3>
+            <p>被光照到的东西会等比例缩小。配套的放大灯则能把东西变大，两件一起，是探险小分队的标配。</p>
+            <p class="from">姊妹道具：放大灯</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke-width="2.4" stroke-linecap="round">
+                <path d="M5 26 q6 -14 12 -14 t12 14" stroke="#0f7fd4"/>
+                <rect x="13" y="24" width="8" height="6" rx="2" fill="#ffd9de" stroke="#ef3f4c"/>
+                <path d="M17 12 v-4 M10 14 L7 10 M24 14 l3 -4" stroke="#ffc93c"/>
+              </svg>
+            </div>
+            <h3>空气炮</h3>
+            <p>套在手上喊一声「砰」，就能压缩空气打出炮弹。对付胖虎的嗓门不管用，对付危险倒是很管用。</p>
+            <p class="from">触发方式：语音发射</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 朋友们 -->
+      <section aria-labelledby="friends-h">
+        <div class="sec-head">
+          <h2 id="friends-h" class="display">空地上的伙伴们</h2>
+          <p>放学后，总在那片有三根水泥管的空地上集合</p>
+        </div>
+        <div class="grid">
+          <article class="card friend">
+            <div class="face" style="background:#f5a623" aria-hidden="true">雄</div>
+            <h3>野比大雄</h3>
+            <p>成绩常年零分、午睡却能一秒入睡的男孩。射击和翻花绳是隐藏天赋，心地比谁都软——这也是哆啦A梦愿意留下来的原因。</p>
+          </article>
+          <article class="card friend">
+            <div class="face" style="background:#f78fb3" aria-hidden="true">香</div>
+            <h3>源静香</h3>
+            <p>成绩好、会拉小提琴（虽然琴声有点惊人）、最爱泡澡和烤红薯。是大雄努力想成为更好的人的，最重要的动力。</p>
+          </article>
+          <article class="card friend">
+            <div class="face" style="background:#e2574c" aria-hidden="true">虎</div>
+            <h3>刚田武 · 胖虎</h3>
+            <p>孩子王，嗓门和拳头一样大，开演唱会是全小区级别的「灾难」。但朋友有难时，他也总是第一个冲上去的那个。</p>
+          </article>
+          <article class="card friend">
+            <div class="face" style="background:#7d5ba6" aria-hidden="true">夫</div>
+            <h3>骨川小夫</h3>
+            <p>家境优渥、爱炫耀，嘴巴像狐狸一样尖。模型和遥控玩具玩得极好，遇到危险时跑得也比谁都快。</p>
+          </article>
+          <article class="card friend">
+            <div class="face" style="background:#ffb84d" aria-hidden="true">美</div>
+            <h3>哆啦美</h3>
+            <p>哆啦A梦的妹妹，黄色身子、头戴蝴蝶结，性能比哥哥还要靠谱。最爱蜜瓜包，最怕蟑螂，哥哥闯祸时总由她来收场。</p>
+          </article>
+          <article class="card friend">
+            <div class="face" style="background:#4db6ac" aria-hidden="true">杉</div>
+            <h3>出木杉英才</h3>
+            <p>成绩满分、运动全能、性格还温和的「别人家的孩子」。大雄最大的「情敌」，不过本人对胜负看得很淡。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 时光之旅 -->
+      <section aria-labelledby="time-h">
+        <div class="sec-head">
+          <h2 id="time-h" class="display">时光之旅</h2>
+          <p>从 1969 年的一格漫画，到每一个人的童年</p>
+        </div>
+        <ol class="timeline">
+          <li>
+            <span class="year">1969</span>
+            <h3>漫画开始连载</h3>
+            <p>藤子·F·不二雄在《小学一年生》等杂志上开始连载《哆啦A梦》。最初谁也没想到，这只蓝猫咪会陪孩子们走过半个多世纪。</p>
+          </li>
+          <li>
+            <span class="year">1979</span>
+            <h3>电视动画开播</h3>
+            <p>朝日电视台版动画开始播出，大山羡代的声音成了整整一代人心中哆啦A梦的模样。主题曲一响，放学回家的孩子全都坐到了电视机前。</p>
+          </li>
+          <li>
+            <span class="year">1980</span>
+            <h3>第一部剧场版《大雄的恐龙》</h3>
+            <p>大雄孵出了一只小恐龙「皮皮」，长篇冒险自此成为每年春天的约定。此后四十多年，剧场版几乎从未缺席。</p>
+          </li>
+          <li>
+            <span class="year">2014</span>
+            <h3>《哆啦A梦：伴我同行》</h3>
+            <p>第一部 3DCG 电影上映，讲的是哆啦A梦必须离开大雄的故事。无数成年人在影院里哭红了眼睛——原来长大，就是学会告别。</p>
+          </li>
+          <li>
+            <span class="year">2112</span>
+            <h3>哆啦A梦诞生（设定中）</h3>
+            <p>在故事的设定里，2112 年 9 月 3 日，哆啦A梦在未来工厂诞生。距离他「真正」出生还有八十多年——到时候，别忘了给他准备铜锣烧。</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- 语录 -->
+      <section aria-labelledby="quotes-h">
+        <div class="sec-head">
+          <h2 id="quotes-h" class="display">那些一听就鼻子发酸的话</h2>
+        </div>
+        <div class="quotes">
+          <blockquote class="card">
+            <span class="quote-mark" aria-hidden="true">“</span>
+            <p>没办法，真拿你没办法。</p>
+            <footer>—— 哆啦A梦（然后还是把道具掏了出来）</footer>
+          </blockquote>
+          <blockquote class="card">
+            <span class="quote-mark" aria-hidden="true">“</span>
+            <p>哆啦A梦——！帮帮我！</p>
+            <footer>—— 野比大雄（推开抽屉的第一句话）</footer>
+          </blockquote>
+          <blockquote class="card">
+            <span class="quote-mark" aria-hidden="true">“</span>
+            <p>你一个人也可以的，大雄。</p>
+            <footer>—— 离别之时，哆啦A梦最后的叮嘱</footer>
+          </blockquote>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site">
+      <div class="wrap">
+        <p class="big">またね、ドラえもん。</p>
+        <p>本页为粉丝致敬小站 · 《哆啦A梦》© 藤子·F·不二雄 / 小学馆<br/>愿每个人的人生里，都有一只从抽屉里钻出来的蓝胖子。</p>
+      </div>
+    </footer>
+
+    <script>
+      (function(){
+        var gadgets = [
+          { name:"任意门", tag:"空间移动", desc:"想着目的地推开门就到。刚才差点开到静香的浴室，还好及时刹住了。" },
+          { name:"竹蜻蜓", tag:"飞行", desc:"新鲜出炉，电量满格。戴上它，晚饭前绕小区飞三圈不成问题。" },
+          { name:"时光机", tag:"时间旅行", desc:"小心点拿，这可是大件。用完记得停回大雄的抽屉里，别压坏他的作业本。" },
+          { name:"记忆面包", tag:"学习辅助", desc:"印上课本就能记住。但说好了，明天考试还是得靠你自己——面包只是帮手。" },
+          { name:"缩小灯", tag:"尺寸变化", desc:"照一下，人和房子一起变小。探险之前先想好怎么变回来，放大灯在口袋另一侧。" },
+          { name:"放大灯", tag:"尺寸变化", desc:"能把一颗糖放大成一座山。友情提示：别对着铜锣烧乱照，会撑坏肚子的。" },
+          { name:"隐身斗篷", tag:"隐形", desc:"披上就看不见了。只能用来躲猫猫，拿去吓唬胖虎的话，后果自负。" },
+          { name:"空气炮", tag:"防身", desc:"对准目标喊「砰」就行。威力可调，默认调到最低档，安全第一。" },
+          { name:"如果电话亭", tag:"改写世界", desc:"对着话筒说出「如果……」，世界就会照着改。这一件太危险了，轻易别乱许愿。" },
+          { name:"翻译魔芋", tag:"语言", desc:"吃下去就能听懂任何语言，连外星话都行。保质期四小时，过期请勿食用。" },
+          { name:"桃太郎牌驯兽丸子", tag:"驯服", desc:"喂给任何动物，它都会乖乖听话。恐龙吃过，老虎吃过，就是没舍得喂给老鼠。" },
+          { name:"云朵凝固瓦斯", tag:"游乐", desc:"把云喷得像棉花一样结实，能在上面搭滑梯。夏天的云，最适合开游乐场了。" }
+        ];
+        var lastIdx = -1;
+        var card = document.getElementById("drawCard");
+        function draw(){
+          var i;
+          do { i = Math.floor(Math.random() * gadgets.length); } while (i === lastIdx && gadgets.length > 1);
+          lastIdx = i;
+          var g = gadgets[i];
+          card.innerHTML = "";
+          var tag = document.createElement("span"); tag.className = "g-tag"; tag.textContent = g.tag;
+          var name = document.createElement("p"); name.className = "g-name display"; name.textContent = g.name;
+          var desc = document.createElement("p"); desc.className = "g-desc"; desc.textContent = g.desc;
+          card.appendChild(tag); card.appendChild(name); card.appendChild(desc);
+          card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+        }
+        document.getElementById("drawBtn").addEventListener("click", draw);
+        document.getElementById("drawBtnTop").addEventListener("click", function(){
+          draw();
+          document.getElementById("pocket").scrollIntoView({ behavior:"smooth", block:"start" });
+        });
+
+        var stage = document.getElementById("doraStage");
+        var flyBtn = document.getElementById("flyBtn");
+        flyBtn.addEventListener("click", function(){
+          var flying = stage.classList.toggle("flying");
+          flyBtn.setAttribute("aria-pressed", flying ? "true" : "false");
+          flyBtn.textContent = flying ? "飞够了，落下来吧" : "戴上竹蜻蜓，飞一会儿";
+        });
+
+        // 铃铛声：WebAudio 合成的两声清脆铃音
+        var audioCtx = null;
+        function ring(){
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var t = audioCtx.currentTime;
+            [1568, 2093].forEach(function(freq, k){
+              var osc = audioCtx.createOscillator();
+              var gain = audioCtx.createGain();
+              osc.type = "sine"; osc.frequency.value = freq;
+              gain.gain.setValueAtTime(0.0001, t + k * 0.09);
+              gain.gain.exponentialRampToValueAtTime(0.22, t + k * 0.09 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t + k * 0.09 + 0.5);
+              osc.connect(gain); gain.connect(audioCtx.destination);
+              osc.start(t + k * 0.09); osc.stop(t + k * 0.09 + 0.55);
+            });
+          } catch (e) { /* 音频不可用时静默 */ }
+        }
+        var bell = document.getElementById("bellHit");
+        bell.addEventListener("click", ring);
+        bell.addEventListener("keydown", function(e){
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ring(); }
+        });
+      })();
+    </script>
+  </body>
+</html>
